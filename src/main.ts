@@ -96,3 +96,34 @@ function isChef(dati: unknown): dati is Chef {
 
   return false;
 }
+
+
+// funzione per recuperare la ricetta
+
+async function getRecipe(id: number): Promise<void> {
+  try {
+    const response = await fetch(`${linkRicetta}${id}`);
+
+    if (!response.ok) {
+      throw new Error("Errore nel recupero della ricetta");
+    }
+
+    const data: unknown = await response.json();
+
+    if (!isRecipe(data)) {
+      throw new Error("Dati ricetta non validi");
+    }
+
+    console.log("Ricetta trovata:", data);
+    console.log("Id chef:", data.userId);
+
+
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error(error.message);
+    }
+  }
+}
+
+// CHiamo funzione
+getRecipe(9);
