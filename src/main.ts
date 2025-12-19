@@ -15,7 +15,7 @@
 // Avvia il progetto e verifica che tutte le tipizzazioni siano corrette.
 
 const linkRicetta: string = "https://dummyjson.com/recipes/";
-const linkUsers: string = "https://dummyjson.com/userss/";
+const linkUsers: string = "https://dummyjson.com/users/";
 
 // tipi di dati che useremo
 
@@ -97,27 +97,39 @@ function isChef(dati: unknown): dati is Chef {
   return false;
 }
 
-
 // funzione per recuperare la ricetta
 
-async function getRecipe(id: number): Promise<void> {
+async function getChefBirthday(id: number): Promise<void> {
   try {
-    const response = await fetch(`${linkRicetta}${id}`);
+    // Recupero ricetta
+    const recipeResponse = await fetch(`${linkRicetta}${id}`);
 
-    if (!response.ok) {
+    if (!recipeResponse.ok) {
       throw new Error("Errore nel recupero della ricetta");
     }
 
-    const data: unknown = await response.json();
+    const recipeData: unknown = await recipeResponse.json();
 
-    if (!isRecipe(data)) {
+    if (!isRecipe(recipeData)) {
       throw new Error("Dati ricetta non validi");
     }
 
-    console.log("Ricetta trovata:", data);
-    console.log("Id chef:", data.userId);
+    console.log("Ricetta:", recipeData);
 
+    // 2 Recupero chef
+    const chefResponse = await fetch(`${linkUsers}${recipeData.userId}`);
 
+    if (!chefResponse.ok) {
+      throw new Error("Errore nel recupero dello chef");
+    }
+
+    const chefData: unknown = await chefResponse.json();
+
+    if (!isChef(chefData)) {
+      throw new Error("Dati chef non validi");
+    }
+
+    console.log("Chef:", chefData);
   } catch (error) {
     if (error instanceof Error) {
       console.error(error.message);
@@ -126,4 +138,4 @@ async function getRecipe(id: number): Promise<void> {
 }
 
 // CHiamo funzione
-getRecipe(9);
+getChefBirthday(1);
